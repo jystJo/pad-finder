@@ -17,17 +17,27 @@ def switch_to_next_line():
     return is_pad_under_drone()
 
 def main():
+    current_path = 0
     pad_found = False
     drone.takeoff()
     drone.hover(2.5)
 
     while not pad_found:
-        pad_found = fly_search_line()
-        if pad_found:
-            break
-        drone.turn_degree(90)
-        pad_found = switch_to_next_line()
-        drone.turn_degree(90)
+        if current_path %2 == 0:
+            pad_found = fly_search_line()
+            if pad_found:
+                break
+            drone.turn_right(90)
+            pad_found = switch_to_next_line()
+            drone.turn_right(90)
+        else:
+                    pad_found = fly_search_line()
+                    if pad_found:
+                        break
+                    drone.turn_left(90)
+                    pad_found = switch_to_next_line()
+                    drone.turn_left(90)
+        current_path += 1
     
     drone.land()
 
