@@ -3,7 +3,18 @@ from codrone_edu.drone import Drone
 drone = Drone()
 
 def is_pad_under_drone():
-    return drone.get_front_color == "green"
+    return drone.get_front_color() == "green"
+
+def fly_search_line():
+    for i in range(6):
+        drone.go(direction="forward", power=50, duration=1)
+        if is_pad_under_drone():
+            return True
+    return is_pad_under_drone()
+
+def switch_to_next_line():
+    drone.go(direction="forward", power=50, duration=1)
+    return is_pad_under_drone()
 
 def main():
     pad_found = False
@@ -11,8 +22,12 @@ def main():
     drone.hover(2.5)
 
     while not pad_found:
-        drone.go(direction="forward", power=50, duration=1)
-        pad_found = is_pad_under_drone()
+        pad_found = fly_search_line()
+        if pad_found:
+            break
+        drone.turn_degree(90)
+        pad_found = switch_to_next_line()
+        drone.turn_degree(90)
     
     drone.land()
 
