@@ -9,7 +9,7 @@ def move_to_starting_position():
     drone.turn_right(90)
     for i in range(3):
         drone.go(direction="forward", power=50, duration=1)
-    drone.turn_degree(180)
+    drone.turn_right(180)
 
 def fly_search_line():
     for i in range(6):
