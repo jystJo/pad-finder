@@ -1,17 +1,15 @@
 from codrone_edu.drone import Drone
-import math
 
 drone = Drone()
 
 DRONE_VELOCITY = 125 #measured 125 coordinate-units per second at 50% power
+SEARCH_FIELD_WIDTH = 500
+STEP_SIZE = 50
 
-search_field_width = 500
-step_size = 50
+step_duration = STEP_SIZE / DRONE_VELOCITY
 
-step_duration = step_size / DRONE_VELOCITY
-
-def calculate_step_repition(search_field_width, step_size):
-    x = round(search_field_width / step_size)
+def calculate_step_repetition(SEARCH_FIELD_WIDTH, STEP_SIZE):
+    x = round(SEARCH_FIELD_WIDTH / STEP_SIZE)
     if x % 2 != 0:
         y = x + 1
         return y
@@ -20,43 +18,43 @@ def calculate_step_repition(search_field_width, step_size):
 def is_pad_under_drone():
     return drone.get_front_color() == "green"
 
-def move_to_starting_position(step_repition, step_duration):
+def move_to_starting_position(step_repetition, step_duration):
     drone.turn_right(90)
-    for i in range(step_repition//2):
+    for i in range(step_repetition//2):
         drone.go(direction="forward", power=50, duration=step_duration)
     drone.turn_right(180)
 
-def fly_search_line(step_repition, step_duration):
-    for i in range(step_repition):
+def fly_search_line(step_repetition, step_duration):
+    for i in range(step_repetition):
         drone.go(direction="forward", power=50, duration=step_duration)
         if is_pad_under_drone():
             return True
     return is_pad_under_drone()
 
-def switch_to_next_line():
-    drone.go(direction="forward", power=50, duration=1)
+def switch_to_next_line(step_duration):
+    drone.go(direction="forward", power=50, duration=step_duration)
     return is_pad_under_drone()
 
 def main():
-    step_repition: int = calculate_step_repition(search_field_width, step_size)
+    step_repetition: int = calculate_step_repetition(SEARCH_FIELD_WIDTH, STEP_SIZE)
     current_path = 0
     pad_found = False
     drone.takeoff()
     drone.hover(2.5)
-    move_to_starting_position(step_repition, step_duration)
+    move_to_starting_position(step_repetition, step_duration)
 
     while not pad_found:
-        pad_found = fly_search_line(step_repition, step_duration)
+        pad_found = fly_search_line(step_repetition, step_duration)
         if pad_found:
             break
 
         if current_path %2 == 0:
             drone.turn_right(90)
-            pad_found = switch_to_next_line()
+            pad_found = switch_to_next_line(step_duration)
             drone.turn_right(90)
         else:
             drone.turn_left(90)
-            pad_found = switch_to_next_line()
+            pad_found = switch_to_next_line(step_duration)
             drone.turn_left(90)
         current_path += 1
     
