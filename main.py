@@ -2,6 +2,7 @@ from codrone_edu.drone import Drone
 
 drone = Drone()
 
+desired_color = "green"
 DRONE_VELOCITY = 125 #measured 125 coordinate-units per second at 50% power
 SEARCH_FIELD_WIDTH = 500
 STEP_SIZE = 50
@@ -16,7 +17,7 @@ def calculate_step_repetition(SEARCH_FIELD_WIDTH, STEP_SIZE):
     return x
 
 def is_pad_under_drone():
-    return drone.get_front_color() == "green"
+    return drone.get_front_color() == desired_color
 
 def move_to_starting_position(step_repetition, step_duration):
     drone.turn_right(90)
