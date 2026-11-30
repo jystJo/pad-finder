@@ -6,14 +6,13 @@ desired_color = "green"
 DRONE_VELOCITY = 125 #measured 125 coordinate-units per second at 50% power
 SEARCH_FIELD_WIDTH = 500
 STEP_SIZE = 50
+UNIT_OF_LENGTH = "Koordinateneinheiten"
 
 step_duration = STEP_SIZE / DRONE_VELOCITY
 
 def calculate_step_repetition(SEARCH_FIELD_WIDTH, STEP_SIZE):
     x = round(SEARCH_FIELD_WIDTH / STEP_SIZE)
-    if x % 2 != 0:
-        y = x + 1
-        return y
+    x = x + (x % 2)
     return x
 
 def is_pad_under_drone():
@@ -21,7 +20,7 @@ def is_pad_under_drone():
 
 def move_to_starting_position(step_repetition, step_duration):
     drone.turn_right(90)
-    for i in range(step_repetition//2):
+    for i in range(step_repetition // 2):
         drone.go(direction="forward", power=50, duration=step_duration)
     drone.turn_right(180)
 
@@ -36,28 +35,34 @@ def switch_to_next_line(step_duration):
     drone.go(direction="forward", power=50, duration=step_duration)
     return is_pad_under_drone()
 
-def localize_center():
-    steps_parallel_to_movement = 0
-    steps_perpendicular_to_movement = 0
+def measure_side_length():
+    steps = 0
     while is_pad_under_drone():
         drone.go(direction="forward", power=50, duration=step_duration)
-        steps_parallel_to_movement += 1
-    half_the_distance_parallel_to_movement = (steps_parallel_to_movement // 2) + (steps_parallel_to_movement % 2)
-    drone.turn_right(180)
-    for i in range(half_the_distance_parallel_to_movement):
+        steps += 1
+    side_length = STEP_SIZE * steps
+    return side_length
+
+def move_to_center_of_side(side_length):
+    steps_to_go = round(side_length // STEP_SIZE // 2)
+    for i in range(steps_to_go):
         drone.go(direction="forward", power=50, duration=step_duration)
+
+def localize_center():
+    side_length_a = measure_side_length()
+    drone.turn_right(180)
+    move_to_center_of_side(side_length_a)
+    
     drone.turn_right(90)
     while is_pad_under_drone():
         drone.go(direction="forward", power=50, duration=step_duration)
     drone.turn_right(180)
-    while is_pad_under_drone():
-        drone.go(direction="forward", power=50, duration=step_duration)
-        steps_perpendicular_to_movement += 1
-    half_the_distance_perpendicular_to_movement = (steps_perpendicular_to_movement // 2) + (steps_perpendicular_to_movement % 2)
+    
+    side_length_b = measure_side_length()
     drone.turn_right(180)
-    for i in range(half_the_distance_perpendicular_to_movement):
-            drone.go(direction="forward", power=50, duration=step_duration)
+    move_to_center_of_side(side_length_b)
 
+    return side_length_a, side_length_b
 
 def main():
     print("Initialize Variables")
@@ -87,7 +92,9 @@ def main():
 
     if pad_found:
         print("Pad found")
-        localize_center()
+        side_length_a, side_length_b = localize_center()
+        print(f"{side_length_a} {UNIT_OF_LENGTH}")
+        print(f"{side_length_b} {UNIT_OF_LENGTH}")
     drone.land()
     print("Drone successfully landed")
 
