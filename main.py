@@ -2,6 +2,7 @@ from codrone_edu.drone import Drone
 
 drone = Drone()
 
+desired_color = "green"
 DRONE_VELOCITY = 125 #measured 125 coordinate-units per second at 50% power
 SEARCH_FIELD_WIDTH = 500
 STEP_SIZE = 50
@@ -16,7 +17,7 @@ def calculate_step_repetition(SEARCH_FIELD_WIDTH, STEP_SIZE):
     return x
 
 def is_pad_under_drone():
-    return drone.get_front_color() == "green"
+    return drone.get_front_color() == desired_color
 
 def move_to_starting_position(step_repetition, step_duration):
     drone.turn_right(90)
@@ -34,6 +35,29 @@ def fly_search_line(step_repetition, step_duration):
 def switch_to_next_line(step_duration):
     drone.go(direction="forward", power=50, duration=step_duration)
     return is_pad_under_drone()
+
+def localize_center():
+    steps_parallel_to_movement = 0
+    steps_perpendicular_to_movement = 0
+    while is_pad_under_drone():
+        drone.go(direction="forward", power=50, duration=step_duration)
+        steps_parallel_to_movement += 1
+    half_the_distance_parallel_to_movement = (steps_parallel_to_movement // 2) + (steps_parallel_to_movement % 2)
+    drone.turn_right(180)
+    for i in range(half_the_distance_parallel_to_movement):
+        drone.go(direction="forward", power=50, duration=step_duration)
+    drone.turn_right(90)
+    while is_pad_under_drone():
+        drone.go(direction="forward", power=50, duration=step_duration)
+    drone.turn_right(180)
+    while is_pad_under_drone():
+        drone.go(direction="forward", power=50, duration=step_duration)
+        steps_perpendicular_to_movement += 1
+    half_the_distance_perpendicular_to_movement = (steps_perpendicular_to_movement // 2) + (steps_perpendicular_to_movement % 2)
+    drone.turn_right(180)
+    for i in range(half_the_distance_perpendicular_to_movement):
+            drone.go(direction="forward", power=50, duration=step_duration)
+
 
 def main():
     print("Initialize Variables")
@@ -63,6 +87,7 @@ def main():
 
     if pad_found:
         print("Pad found")
+        localize_center()
     drone.land()
     print("Drone successfully landed")
 
